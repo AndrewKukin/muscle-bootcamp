@@ -1,1 +1,335 @@
 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#111318">
+<title>Muscle Bootcamp</title>
+<style>
+:root {
+  --bg:#111318; --panel:#1b1f27; --panel2:#242a35;
+  --text:#f4f5f7; --muted:#9ba3b2; --accent:#f07855;
+  --green:#58c99a; --line:#303744;
+}
+* {box-sizing:border-box}
+body {
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  padding-bottom:40px;
+}
+header {
+  padding:28px 20px 20px;
+  background:linear-gradient(145deg,#252c39,#111318);
+}
+h1 {font-size:27px;margin:0 0 7px}
+header p {color:var(--muted);margin:0;font-size:14px}
+main {max-width:720px;margin:auto;padding:16px}
+.tabs {
+  display:flex;gap:8px;overflow-x:auto;padding:4px 0 15px;
+}
+.tab {
+  white-space:nowrap;border:1px solid var(--line);
+  background:var(--panel);color:var(--muted);
+  padding:12px 15px;border-radius:12px;font-size:14px;
+}
+.tab.active {background:var(--accent);color:#171717;border-color:var(--accent);font-weight:700}
+.card {
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:16px;padding:16px;margin-bottom:14px;
+}
+h2 {font-size:20px;margin:5px 0 12px}
+h3 {font-size:16px;margin:0 0 8px}
+.muted {color:var(--muted);font-size:13px;line-height:1.5}
+.day {font-size:13px;color:var(--accent);font-weight:700;text-transform:uppercase}
+.exercise {
+  padding:14px 0;border-top:1px solid var(--line);
+}
+.exercise:first-child {border-top:0}
+.exercise-title {font-weight:650;font-size:15px;margin-bottom:5px}
+.exercise-note {font-size:12px;color:var(--muted);margin-bottom:10px}
+.fields {display:flex;gap:9px;align-items:end;flex-wrap:wrap}
+.field {flex:1;min-width:85px}
+.field label {display:block;font-size:11px;color:var(--muted);margin-bottom:5px}
+input {
+  width:100%;background:#101319;color:white;border:1px solid #414957;
+  border-radius:9px;padding:10px;font-size:16px;
+}
+.sets {display:flex;gap:7px;margin-top:11px;flex-wrap:wrap}
+.set {
+  border:1px solid #4a5362;background:#242a35;color:white;
+  border-radius:9px;padding:9px 12px;font-size:13px;
+}
+.set.done {background:var(--green);color:#10251c;border-color:var(--green);font-weight:700}
+.weekrow {display:flex;gap:8px;align-items:center;margin:10px 0 16px}
+select {
+  background:var(--panel2);color:white;border:1px solid var(--line);
+  padding:11px;border-radius:10px;font-size:15px;flex:1;
+}
+.progressbar {height:9px;background:#303744;border-radius:20px;overflow:hidden;margin:10px 0}
+.progressfill {height:100%;background:var(--green);width:0%;transition:.2s}
+button {cursor:pointer}
+.action {
+  width:100%;padding:13px;border:0;border-radius:11px;
+  background:var(--accent);color:#171717;font-size:15px;font-weight:700;
+}
+.secondary {
+  padding:10px 13px;border:1px solid var(--line);border-radius:10px;
+  background:var(--panel2);color:white;
+}
+.hidden {display:none}
+.exercise.done-ex {opacity:.65}
+.small {font-size:12px;color:var(--muted)}
+footer {text-align:center;color:var(--muted);font-size:11px;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <h1> MUSCLE BOOTCAMP </h1>
+  <p>Твой домашний тренировочный дневник · 8 недель</p>
+</header>
+<main>
+  <div class="tabs">
+    <button class="tab active" data-tab="program">Моя программа</button>
+    <button class="tab" data-tab="original">Оригинал</button>
+    <button class="tab" data-tab="progress">Прогресс</button>
+  </div>
+
+  <section id="program">
+    <div class="card">
+      <div class="day">Тренировочный цикл</div>
+      <h2>Три дня в неделю</h2>
+      <p class="muted">Работай с запасом 1–3 повторения. Когда во всех подходах достигнешь верхней границы повторений с хорошей техникой, увеличь вес.</p>
+      <div class="weekrow">
+        <label for="week">Неделя:</label>
+        <select id="week">
+          <option value="1">Неделя 1</option><option value="2">Неделя 2</option>
+          <option value="3">Неделя 3</option><option value="4">Неделя 4</option>
+          <option value="5">Неделя 5</option><option value="6">Неделя 6</option>
+          <option value="7">Неделя 7</option><option value="8">Неделя 8</option>
+        </select>
+      </div>
+      <div id="weekSummary" class="muted"></div>
+      <div class="progressbar"><div class="progressfill" id="weekFill"></div></div>
+    </div>
+    <div id="workouts"></div>
+    <div class="card">
+      <h3>Правила прогрессии</h3>
+      <p class="muted">Базовые упражнения: отдых 90–120 секунд. Изолирующие: 60–90 секунд.</p>
+      <p class="muted">Питайся с небольшим профицитом калорий. Ориентир по белку — 1,6–2 г на кг массы тела в сутки. Сон — 7–9 часов.</p>
+    </div>
+  </section>
+
+  <section id="original" class="hidden">
+    <div class="card">
+      <h2>Оригинал Muscle Bootcamp</h2>
+      <p class="muted">Справочная версия по присланному скриншоту. Некоторые строки на изображении были закрыты, поэтому здесь приведены только читаемые упражнения.</p>
+    </div>
+    <div id="originalList"></div>
+  </section>
+
+  <section id="progress" class="hidden">
+    <div class="card">
+      <h2>Мой прогресс</h2>
+      <p class="muted">Количество выполненных подходов по каждой неделе.</p>
+      <div id="allProgress"></div>
+    </div>
+    <div class="card">
+      <h3>Сброс данных</h3>
+      <p class="muted">Сброс удалит все отметки и записи тренировок на этом устройстве.</p>
+      <button class="secondary" id="reset">Сбросить весь прогресс</button>
+    </div>
+  </section>
+</main>
+<footer>Muscle Bootcamp · Тренируйся последовательно</footer>
+
+<script>
+const workouts = [
+{
+ day:"Понедельник",name:"Тренировка A · Ноги, грудь, бицепс",
+ exercises:[
+ ["Goblet squat","3 × 10–12","Гиря 16 кг"],
+ ["Румынская тяга с гантелями","3 × 10–12","8–10 кг на руку"],
+ ["Жим гантелей лёжа","3 × 8–12","8–10 кг на руку"],
+ ["Выпады","2 × 10 на ногу","5–7,5 кг на руку"],
+ ["Сгибания на бицепс","3 × 10–12","5–7,5 кг"],
+ ["Молотковые сгибания","2 × 12","5–7,5 кг"]
+]},
+{
+ day:"Среда",name:"Тренировка B · Спина, плечи, трицепс",
+ exercises:[
+ ["Тяга гантели одной рукой","3 × 10–12","10–15 кг"],
+ ["Тяга двух гантелей в наклоне","3 × 10–12","8–10 кг на руку"],
+ ["Жим гантелей вверх","3 × 8–12","5–7,5 кг на руку"],
+ ["Разведения гантелей в стороны","3 × 12–15","3–5 кг"],
+ ["Французский жим одной гантели","3 × 10–12","6–8 кг"],
+ ["Обратные разведения","2 × 12–15","3–5 кг"]
+]},
+{
+ day:"Пятница",name:"Тренировка C · Всё тело",
+ exercises:[
+ ["Становая тяга с гантелями","3 × 8–10","10–12,5 кг на руку"],
+ ["Махи гирей","3 × 12–15","16 кг"],
+ ["Жим гантелей на наклонной скамье","3 × 10–12","7,5–10 кг на руку"],
+ ["Тяга гантелей в наклоне","3 × 10–12","8–10 кг на руку"],
+ ["Молотковые сгибания","3 × 10–12","5–7,5 кг"],
+ ["Разгибание гантели из-за головы","3 × 10–12","6–8 кг"],
+ ["Сгибания запястий","2 × 15","3–5 кг"]
+]}
+];
+
+const original = [
+["Понедельник · Верх тела",[
+"Динамическая разминка — 30 минут","20 подъёмов штанги на бицепс",
+"20 махов гирей","Жим лёжа — 10 повторений",
+"20 молотковых сгибаний","15 сгибаний запястий",
+"4 подхода","Кардио: 50 отжиманий + 50 берпи"]],
+["Вторник · Ноги",[
+"Динамическая разминка — 30 минут","Становая тяга","Махи гирей",
+"Goblet squat","Выпады","Прыжковые приседания",
+"4 подхода","100 скручиваний"]],
+["Среда · Бицепс и трицепс",[
+"Динамическая разминка — 30 минут","10 сгибаний бицепса",
+"10 жимов лёжа","10 молотковых сгибаний","10 отжиманий",
+"10 отжиманий на трицепс от скамьи","6 подходов","100 берпи"]],
+["Четверг · Спина и плечи",[
+"Динамическая разминка — 30 минут","30 подтягиваний",
+"20 жимов лёжа","20 разведений рук","10 жимов на плечи",
+"4 подхода","100 отжиманий"]],
+["Пятница · Верх тела",[
+"Динамическая разминка — 30 минут","20 сгибаний бицепса",
+"20 махов гирей","10 жимов лёжа","20 молотковых сгибаний",
+"15 сгибаний запястий","4 подхода",
+"Кардио: 50 берпи + 50 jumping jacks"]]
+];
+
+let data = {};
+try { data = JSON.parse(localStorage.getItem("bootcampData") || "{}"); } catch(e) { data = {}; }
+let week = 1;
+const key = (w,d,e) => `${w}-${d}-${e}`;
+const get = (k) => data[k] || {done:[],weight:"",reps:""};
+
+function save() {
+  localStorage.setItem("bootcampData",JSON.stringify(data));
+  updateSummary();
+}
+
+function updateSummary() {
+  let total=0,done=0;
+  workouts.forEach((day,d)=>day.exercises.forEach((ex,e)=>{
+    const item=get(key(week,d,e));
+    const count=parseInt(ex[1]);
+    const sets=count || 0;
+    total+=sets;
+    done+=item.done.length;
+  }));
+  document.getElementById("weekSummary").textContent =
+    `Выполнено подходов: ${done} из ${total}`;
+  document.getElementById("weekFill").style.width =
+    (total ? done/total*100 : 0)+"%";
+}
+
+function render() {
+  const root=document.getElementById("workouts");
+  root.innerHTML="";
+  workouts.forEach((day,d)=>{
+    const card=document.createElement("div");
+    card.className="card";
+    card.innerHTML=`<div class="day">${day.day}</div><h2>${day.name}</h2>`;
+    day.exercises.forEach((ex,e)=>{
+      const k=key(week,d,e), item=get(k);
+      const n=parseInt(ex[1]);
+      const row=document.createElement("div");
+      row.className="exercise";
+      if(item.done.length>=n) row.classList.add("done-ex");
+      row.innerHTML=`
+        <div class="exercise-title">${ex[0]}</div>
+        <div class="exercise-note">${ex[1]} · Рекомендация: ${ex[2]}</div>
+        <div class="fields">
+          <div class="field"><label>Вес, кг</label>
+            <input type="number" step="0.5" inputmode="decimal" placeholder="Вес" value="${item.weight}">
+          </div>
+          <div class="field"><label>Повторения</label>
+            <input type="number" inputmode="numeric" placeholder="Повторы" value="${item.reps}">
+          </div>
+        </div>
+        <div class="sets"></div>`;
+      const inputs=row.querySelectorAll("input");
+      inputs[0].addEventListener("change",ev=>{item.weight=ev.target.value;data[k]=item;save();});
+      inputs[1].addEventListener("change",ev=>{item.reps=ev.target.value;data[k]=item;save();});
+      const sets=row.querySelector(".sets");
+      for(let s=0;s<n;s++){
+        const b=document.createElement("button");
+        b.className="set"+(item.done.includes(s)?" done":"");
+        b.textContent=item.done.includes(s)?`✓ ${s+1}`:`Подход ${s+1}`;
+        b.addEventListener("click",()=>{
+          if(item.done.includes(s)) item.done=item.done.filter(x=>x!==s);
+          else item.done.push(s);
+          data[k]=item;save();render();
+        });
+        sets.appendChild(b);
+      }
+      card.appendChild(row);
+    });
+    root.appendChild(card);
+  });
+  updateSummary();
+}
+
+function renderOriginal() {
+  const root=document.getElementById("originalList");
+  original.forEach(day=>{
+    const card=document.createElement("div");
+    card.className="card";
+    card.innerHTML=`<h3>${day[0]}</h3><p class="muted">${day[1].map(x=>"• "+x).join("<br>")}</p>`;
+    root.appendChild(card);
+  });
+}
+
+function renderProgress() {
+  const root=document.getElementById("allProgress");
+  root.innerHTML="";
+  for(let w=1;w<=8;w++){
+    let total=0,done=0;
+    workouts.forEach((day,d)=>day.exercises.forEach((ex,e)=>{
+      const item=get(key(w,d,e));
+      total+=parseInt(ex[1]);
+      done+=item.done.length;
+    }));
+    const percent=Math.round(done/total*100);
+    const card=document.createElement("div");
+    card.style.marginBottom="18px";
+    card.innerHTML=`
+      <b>Неделя ${w}</b>
+      <span class="small" style="float:right">${percent}% · ${done}/${total} подходов</span>
+      <div class="progressbar"><div class="progressfill" style="width:${percent}%"></div></div>`;
+    root.appendChild(card);
+  }
+}
+
+document.querySelectorAll(".tab").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+    btn.classList.add("active");
+    document.querySelectorAll("main section").forEach(x=>x.classList.add("hidden"));
+    document.getElementById(btn.dataset.tab).classList.remove("hidden");
+    if(btn.dataset.tab==="progress") renderProgress();
+  });
+});
+
+document.getElementById("week").addEventListener("change",e=>{
+  week=Number(e.target.value);render();
+});
+
+document.getElementById("reset").addEventListener("click",()=>{
+  if(confirm("Удалить все сохранённые результаты?")){
+    data={};save();render();renderProgress();
+  }
+});
+
+render();
+renderOriginal();
+</script>
+</body>
+</html>
+
