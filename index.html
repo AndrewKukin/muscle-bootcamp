@@ -48,9 +48,25 @@ details summary{font-weight:700;cursor:pointer;padding:5px 0}
 @media(min-width:650px){main{padding:22px}.exmeta{max-width:390px}.exercise{padding:16px 0}}
 
 .adapted-exercise{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;align-items:start}
-.adapted-art{width:104px;height:104px;object-fit:contain;background:#202d43;border:1px solid var(--line);border-radius:12px;padding:4px}
+.adapted-art{width:104px;height:104px;object-fit:contain;background:linear-gradient(145deg,#263650,#172338);border:1px solid #3b4d69;border-radius:14px;padding:5px}
 .adapted-youtube{display:inline-block;margin-top:7px;color:var(--blue);font-size:12px;font-weight:650;text-decoration:none}
 @media(max-width:390px){.adapted-exercise{grid-template-columns:84px minmax(0,1fr)}.adapted-art{width:84px;height:84px}}
+
+/* Единая визуальная система иллюстраций */
+.exercise-illustration{width:112px;height:112px;object-fit:contain;display:block;border-radius:14px;background:linear-gradient(145deg,#263650,#172338);border:1px solid #3b4d69;padding:5px}
+.new-ex .exercise-illustration{width:112px;height:112px;object-fit:contain}
+.technique-tip{font-size:12px;line-height:1.45;color:#c5d2e6;background:#101a2b;border-left:2px solid var(--accent);border-radius:0 8px 8px 0;padding:7px 9px;margin:7px 0}
+.old-exercise{display:flex;gap:12px;align-items:flex-start;border-top:1px solid var(--line);padding:12px 0}
+.old-exercise:first-of-type{border-top:0}
+.old-exercise .exercise-illustration{width:94px;height:94px;flex:0 0 94px}
+.old-exercise-body{flex:1;min-width:0}
+.old-check{display:flex;align-items:flex-start;gap:9px;font-size:14px;color:var(--text);line-height:1.4}
+.old-check input{width:21px;height:21px;flex:0 0 21px;margin:0;accent-color:#70d39b}
+.old-video{display:inline-block;margin:7px 0 0 30px;color:var(--blue);font-size:12px;text-decoration:none;font-weight:650}
+.old-exercise .technique-tip{margin:5px 0 0 30px}
+.new-ex .exercise-illustration{object-fit:contain}
+@media(max-width:390px){.new-ex{grid-template-columns:88px minmax(0,1fr)}.new-ex .exercise-illustration{width:88px;height:88px}.old-exercise{gap:9px}.old-exercise .exercise-illustration{width:78px;height:78px;flex-basis:78px}}
+
 </style>
 </head>
 <body>
@@ -166,12 +182,12 @@ const adaptedMedia={
  "Тяга гантели одной рукой с опорой на скамью":"dumbbell-row",
  "Тяга двух гантелей в наклоне":"dumbbell-bent-over-row",
  "Жим гантелей вверх сидя или стоя":"dumbbell-shoulder-press",
- "Разведение гантелей в стороны":"dumbbell-lateral-raise",
+ "Разведение гантелей в стороны":"lateral-raise",
  "Французский жим одной гантели из-за головы":"dumbbell-overhead-triceps-extension",
  "Обратные разведения гантелей в наклоне":"bent-over-rear-delt-raise",
  "Становая тяга с гантелями":"dumbbell-deadlift",
  "Махи гирей":"kettlebell-swing",
- "Жим гантелей на наклонной скамье":"incline-dumbbell-bench-press",
+ "Жим гантелей на наклонной скамье":"incline-dumbbell-press",
  "Сгибание запястий":"wrist-curl"
 };
 const exerciseArtUrl=(slug)=>`https://raw.githubusercontent.com/AlexMollard/Open-Exercise-Art/main/png/${slug}.png`;
@@ -210,29 +226,77 @@ const oldRoutine=[
  {day:"Четверг",title:"Спина и плечи",items:["Подтягивания — 30 повторений","Жим лёжа — 20 повторений","Разведения рук — 20 повторений","Жим на плечи — 10 повторений","4 подхода","100 отжиманий"]}
 ];
 let newDay="A";
-function artSvg(label,index){
- const poses=[
-  '<circle cx="56" cy="25" r="10"/><path d="M56 36 L56 70 M56 46 L35 57 M56 46 L76 57 M56 70 L39 91 M56 70 L73 91"/><path d="M27 56h15m-4-5v10m38-5h15m-4-5v10"/>',
-  '<circle cx="56" cy="20" r="9"/><path d="M56 30 L56 65 M56 39 L32 45 M56 39 L80 45 M56 65 L38 91 M56 65 L74 91"/><path d="M25 45h14m-4-5v10m42-5h14m-4-5v10"/>',
-  '<circle cx="56" cy="18" r="9"/><path d="M56 28 L56 63 M56 38 L35 53 M56 38 L77 53 M56 63 L42 91 M56 63 L70 91"/><path d="M18 53h18m-5-5v10m58-5h-18m5-5v10"/>',
-  '<circle cx="56" cy="20" r="9"/><path d="M56 30 L56 64 M56 40 L32 58 M56 40 L80 58 M56 64 L34 84 M56 64 L78 84"/><path d="M21 57h16m-4-5v10m66-5H83m4-5v10"/>'];
- return `<div class="exercise-art"><svg viewBox="0 0 112 112" role="img" aria-label="Схематичная иллюстрация: ${label}"><rect width="112" height="112" rx="12" fill="#202d43"/><g fill="none" stroke="#9bc4ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${poses[index%poses.length]}</g><path d="M18 97H94" stroke="#52647f" stroke-width="2"/><text x="56" y="107" text-anchor="middle" font-size="6" fill="#c7d7ef">СХЕМА ДВИЖЕНИЯ</text></svg></div>`;
+// Единые иллюстрации для новой и архивной программы.
+const newProgramArt={
+ "Приседание с гантелью у груди (Goblet Squat)":"goblet-squat",
+ "Жим гантелей лёжа нейтральным хватом":"dumbbell-bench-press",
+ "Подтягивания":"neutral-grip-pull-up",
+ "Тяга гантели одной рукой с опорой":"dumbbell-row",
+ "Махи гантелями в стороны":"lateral-raise",
+ "Молотковые сгибания":"alternating-hammer-curl",
+ "Мёртвый жук":"dead-bug",
+ "Румынская тяга с гантелями":"dumbbell-romanian-deadlift",
+ "Жим гантелей на наклонной скамье нейтральным хватом":"incline-dumbbell-press",
+ "Обратные выпады с гантелями":"reverse-lunge",
+ "Разведение гантелей в наклоне":"bent-over-rear-delt-raise",
+ "Обратные отжимания от скамьи":"bench-dip",
+ "Обратные скручивания":"reverse-crunch"
+};
+const techniqueTips={
+ "Приседание с гантелью у груди (Goblet Squat)":"Держи гантель у груди; колени направляй по линии носков, спину сохраняй нейтральной.",
+ "Жим гантелей лёжа нейтральным хватом":"Лопатки сведены и опущены; опускай гантели подконтрольно, кисти держи ровно.",
+ "Подтягивания":"Начинай движение лопатками; не раскачивай корпус и не дёргайся в нижней точке.",
+ "Тяга гантели одной рукой с опорой":"Тяни локоть к тазу, не разворачивай корпус и не округляй поясницу.",
+ "Махи гантелями в стороны":"Локти слегка согнуты; поднимай руки примерно до уровня плеч без рывка.",
+ "Молотковые сгибания":"Ладони смотрят друг на друга; локти остаются рядом с корпусом.",
+ "Мёртвый жук":"Поясницу мягко удерживай прижатой к полу; двигай противоположными рукой и ногой.",
+ "Румынская тяга с гантелями":"Отводи таз назад, слегка согни колени и веди гантели близко к ногам.",
+ "Жим гантелей на наклонной скамье нейтральным хватом":"Не прогибай поясницу чрезмерно; опускай гантели к верхней части груди.",
+ "Обратные выпады с гантелями":"Шагай назад достаточно широко; передняя стопа полностью остаётся на полу.",
+ "Разведение гантелей в наклоне":"Наклони корпус с ровной спиной; разводи руки в стороны без раскачивания.",
+ "Обратные отжимания от скамьи":"Опускайся только в комфортной амплитуде; при дискомфорте в плечах остановись.",
+ "Обратные скручивания":"Подкручивай таз к рёбрам, не раскачивай ноги и не делай рывок."
+};
+const artUrl=(slug)=>`https://raw.githubusercontent.com/AlexMollard/Open-Exercise-Art/main/png/${slug}.png`;
+function artMarkup(slug,alt){return slug?`<img class="exercise-illustration" src="${artUrl(slug)}" alt="Иллюстрация: ${alt}" loading="lazy" onerror="this.style.display='none'">`:''}
+function oldArtFor(text){
+ const t=text.toLowerCase();
+ if(t.includes('подъём')&&t.includes('штанг'))return ['barbell-curl','Сгибание рук со штангой'];
+ if(t.includes('мах')&&t.includes('гир'))return ['kettlebell-swing','Мах гирей'];
+ if(t.includes('жим лёжа'))return ['bench-press','Жим лёжа'];
+ if(t.includes('молотков'))return ['alternating-hammer-curl','Молотковые сгибания'];
+ if(t.includes('запяст'))return ['wrist-curl','Сгибание запястий'];
+ if(t.includes('становая'))return ['deadlift','Становая тяга'];
+ if(t.includes('приседания с гир'))return ['goblet-squat','Приседание с гирей'];
+ if(t.includes('выпад'))return ['reverse-lunge','Выпады'];
+ if(t.includes('прыжков')&&t.includes('присед'))return ['jump-squat','Прыжковые приседания'];
+ if(t.includes('скручиван'))return ['crunch','Скручивания на пресс'];
+ if(t.includes('сгибания рук на бицепс'))return ['barbell-curl','Сгибания на бицепс'];
+ if(t.includes('отжимания на трицепс')||t.includes('отжимания от скамьи'))return ['bench-dip','Обратные отжимания от скамьи'];
+ if(t.includes('отжиман'))return ['push-up','Отжимания'];
+ if(t.includes('подтягив'))return ['neutral-grip-pull-up','Подтягивания'];
+ if(t.includes('разведен'))return ['dumbbell-lateral-raise','Разведения гантелей'];
+ if(t.includes('жим на плеч'))return ['dumbbell-shoulder-press','Жим на плечи'];
+ if(t.includes('берпи'))return ['burpee','Берпи'];
+ if(t.includes('jumping jacks')||t.includes('прыжки с разведением'))return ['jumping-jack','Прыжки с разведением рук и ног'];
+ return null;
 }
 function renderMyProgram(){
  const day=newPlan[newDay];
- $('#myProgramContent').innerHTML=`<div class="card"><h2>${day.title}</h2><p class="small">Иллюстрации схематические; для просмотра техники открой YouTube. Отдых между подходами: 90–120 секунд в первых упражнениях, 60–90 секунд в остальных. Начинай с комфортного веса и оставляй 1–3 повтора в запасе.</p><div id="newExerciseList"></div></div>`;
+ $('#myProgramContent').innerHTML=`<div class="card"><h2>${day.title}</h2><p class="small">Иллюстрации показывают общий рисунок движения. Ниже — короткие технические подсказки; для подробного разбора открой видео. Отдых между подходами: 90–120 секунд в первых упражнениях, 60–90 секунд в остальных. Начинай с комфортного веса и оставляй 1–3 повтора в запасе.</p><div id="newExerciseList"></div></div>`;
  const list=$('#newExerciseList');
  day.items.forEach((it,i)=>{
   const id=`my_${newDay}_${i}`,done=localStorage.getItem('mb_new_'+id)==='1';
   const el=document.createElement('div');el.className='new-ex';
-  const q=encodeURIComponent(it.youtube);
-  el.innerHTML=`${artSvg(it.name,i)}<div><h3>${it.name}</h3><div class="dose">${it.dose} · ориентир: ${it.weight}</div><a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">▶ Смотреть технику на YouTube</a><label class="mini-check"><input type="checkbox" ${done?'checked':''}> Выполнено</label></div>`;
+  const q=encodeURIComponent(it.youtube),slug=newProgramArt[it.name]||'';
+  const cue=techniqueTips[it.name]||'Выполняй движение плавно, без рывков, сохраняя контроль корпуса.';
+  el.innerHTML=`${artMarkup(slug,it.name)}<div><h3>${it.name}</h3><div class="dose">${it.dose} · ориентир: ${it.weight}</div><p class="technique-tip">${cue}</p><a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">▶ Смотреть технику на YouTube</a><label class="mini-check"><input type="checkbox" ${done?'checked':''}> Выполнено</label></div>`;
   el.querySelector('input').addEventListener('change',e=>localStorage.setItem('mb_new_'+id,e.target.checked?'1':'0'));
   list.appendChild(el);
  });
 }
 function renderOldProgram(){
- $('#oldProgramContent').innerHTML=oldRoutine.map((d,di)=>`<div class="card"><h2>${d.day} — ${d.title}</h2>${d.items.map((x,i)=>{const id=`mb_old_${di}_${i}`,done=localStorage.getItem(id)==='1';return `<div class="exercise"><label style="display:flex;align-items:flex-start;gap:10px;font-size:14px;color:var(--text)"><input type="checkbox" class="check" data-old="${id}" ${done?'checked':''}><span>${x}</span></label></div>`}).join('')}</div>`).join('');
+ $('#oldProgramContent').innerHTML=oldRoutine.map((d,di)=>`<div class="card"><h2>${d.day} — ${d.title}</h2>${d.items.map((x,i)=>{const id=`mb_old_${di}_${i}`,done=localStorage.getItem(id)==='1',art=oldArtFor(x),q=encodeURIComponent(x+' правильная техника упражнения');return `<div class="old-exercise ${art?'has-art':''}">${art?artMarkup(art[0],art[1]):''}<div class="old-exercise-body"><label class="old-check"><input type="checkbox" class="check" data-old="${id}" ${done?'checked':''}><span>${x}</span></label>${art?`<a class="old-video" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">▶ Видео: техника выполнения</a><div class="technique-tip">Иллюстрация помогает сориентироваться в движении; точную технику смотри в видео.</div>`:''}</div></div>`}).join('')}</div>`).join('');
  $('#oldProgramContent').querySelectorAll('[data-old]').forEach(c=>c.addEventListener('change',e=>localStorage.setItem(e.target.dataset.old,e.target.checked?'1':'0')));
 }
 
