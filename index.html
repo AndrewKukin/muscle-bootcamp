@@ -47,6 +47,14 @@ h3 {font-size:16px;margin:0 0 8px}
 .exercise:first-child {border-top:0}
 .exercise-title {font-weight:650;font-size:15px;margin-bottom:5px}
 .exercise-note {font-size:12px;color:var(--muted);margin-bottom:10px}
+.video-link {
+  display:inline-flex;align-items:center;gap:6px;
+  margin:0 0 11px;padding:9px 12px;
+  border:1px solid #596477;border-radius:9px;
+  color:#ffd0c1;text-decoration:none;font-size:13px;
+  font-weight:650;background:#29232a;
+}
+.video-link:active {background:#443039}
 .fields {display:flex;gap:9px;align-items:end;flex-wrap:wrap}
 .field {flex:1;min-width:85px}
 .field label {display:block;font-size:11px;color:var(--muted);margin-bottom:5px}
@@ -84,7 +92,7 @@ footer {text-align:center;color:var(--muted);font-size:11px;padding:20px}
 </head>
 <body>
 <header>
-  <h1> MUSCLE BOOTCAMP </h1>
+  <h1>MUSCLE BOOTCAMP</h1>
   <p>Твой домашний тренировочный дневник · 8 недель</p>
 </header>
 <main>
@@ -217,8 +225,7 @@ function updateSummary() {
   let total=0,done=0;
   workouts.forEach((day,d)=>day.exercises.forEach((ex,e)=>{
     const item=get(key(week,d,e));
-    const count=parseInt(ex[1]);
-    const sets=count || 0;
+    const sets=parseInt(ex[1]) || 0;
     total+=sets;
     done+=item.done.length;
   }));
@@ -241,9 +248,14 @@ function render() {
       const row=document.createElement("div");
       row.className="exercise";
       if(item.done.length>=n) row.classList.add("done-ex");
+
+      const videoSearch = "https://www.youtube.com/results?search_query=" +
+        encodeURIComponent(ex[0] + " правильная техника выполнения exercise tutorial");
+
       row.innerHTML=`
         <div class="exercise-title">${ex[0]}</div>
         <div class="exercise-note">${ex[1]} · Рекомендация: ${ex[2]}</div>
+        <a class="video-link" href="${videoSearch}" target="_blank" rel="noopener noreferrer">▶ Смотреть технику</a>
         <div class="fields">
           <div class="field"><label>Вес, кг</label>
             <input type="number" step="0.5" inputmode="decimal" placeholder="Вес" value="${item.weight}">
@@ -253,9 +265,11 @@ function render() {
           </div>
         </div>
         <div class="sets"></div>`;
+
       const inputs=row.querySelectorAll("input");
       inputs[0].addEventListener("change",ev=>{item.weight=ev.target.value;data[k]=item;save();});
       inputs[1].addEventListener("change",ev=>{item.reps=ev.target.value;data[k]=item;save();});
+
       const sets=row.querySelector(".sets");
       for(let s=0;s<n;s++){
         const b=document.createElement("button");
@@ -331,4 +345,3 @@ renderOriginal();
 </script>
 </body>
 </html>
-
